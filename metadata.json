@@ -1,0 +1,5 @@
+{
+  "name": "SurveyRank - Tebak Urutan Statistik",
+  "description": "Game kuis interaktif di mana pemain harus mengurutkan item berdasarkan data statistik nyata (survei, populasi, peringkat, dll). Didukung oleh Gemini AI.",
+  "requestFramePermissions": []
+}
