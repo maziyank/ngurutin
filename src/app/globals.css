@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --retro-bg: #f0f0f0;
+  --retro-dark: #202020;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-vt323), monospace;
+  background-color: var(--retro-bg);
+  color: var(--retro-dark);
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: none;
+  image-rendering: pixelated;
+}
+
+@layer utilities {
+  .pixel-border {
+    @apply border-4 border-black shadow-pixel;
+  }
+
+  .pixel-border-sm {
+    @apply border-2 border-black shadow-pixel-sm;
+  }
+
+  .pixel-card {
+    @apply bg-white border-4 border-black shadow-pixel p-4;
+  }
+
+  .pixel-btn {
+    @apply border-4 border-black shadow-pixel active:shadow-none active:translate-x-[4px] active:translate-y-[4px] transition-all;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-in;
+}
