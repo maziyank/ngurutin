@@ -34,6 +34,20 @@ export const SortableItem: React.FC<SortableItemProps> = ({
 
     const [isDraggedOver, setIsDraggedOver] = React.useState(false);
 
+    // Color palette for varied item backgrounds
+    const colorPalette = [
+        "bg-pink-100",
+        "bg-blue-100",
+        "bg-yellow-100",
+        "bg-purple-100",
+        "bg-green-100",
+        "bg-orange-100",
+        "bg-cyan-100",
+        "bg-rose-100",
+        "bg-indigo-100",
+        "bg-lime-100",
+    ];
+
     let statusColor = "bg-white border-black";
     let statusIcon = null;
 
@@ -45,6 +59,9 @@ export const SortableItem: React.FC<SortableItemProps> = ({
             statusColor = "bg-red-100 border-black";
             statusIcon = <span className="text-red-600 font-bold font-pixel text-xs">REAL: #{correctIndex + 1}</span>;
         }
+    } else {
+        // Assign varied colors during gameplay (not in result mode)
+        statusColor = `${colorPalette[index % colorPalette.length]} border-black`;
     }
 
     const handleDragStartInternal = (e: React.DragEvent<HTMLDivElement>) => {

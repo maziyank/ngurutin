@@ -155,15 +155,15 @@ export default function SoloPage() {
                                     <Link
                                         key={cat.id}
                                         href={`/solo/play?category=${cat.id}`}
-                                        className="bg-white p-4 pixel-border hover:bg-gray-100 transition-all group relative overflow-hidden"
+                                        className="bg-yellow-400 p-4 pixel-border hover:bg-gray-100 transition-all group relative overflow-hidden"
                                     >
                                         <div className={`absolute top-0 right-0 w-16 h-16 transform translate-x-4 -translate-y-4 rotate-12 opacity-10 ${cat.color}`}></div>
                                         <div className="flex flex-col items-center text-center">
                                             <div className={`mb-3 p-2 border-2 border-black ${cat.color} text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]`}>
                                                 {getCategoryIcon(cat.iconName, 24)}
                                             </div>
-                                            <h3 className="font-bold text-black font-pixel text-xs mb-1">{cat.label}</h3>
-                                            <p className="text-gray-500 text-xs font-retro uppercase">{cat.description}</p>
+                                            <h3 className="font-bold text-black font-pixel text-lg mb-1">{cat.label}</h3>
+                                            <p className="text-gray-500 text-md font-retro uppercase">{cat.description}</p>
                                         </div>
                                     </Link>
                                 ))}
