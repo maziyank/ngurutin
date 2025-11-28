@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { SortableItem } from "@/components/SortableItem";
 import { Button } from "@/components/Button";
+import { GameMusic } from "@/components/GameMusic";
 import { SurveyItem } from "@/types";
 import { Clock, ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -198,11 +199,14 @@ export default function SoloPlayPage() {
     };
 
     if (loading || !questionData) {
-        return <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">Loading...</div>;
+        return <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white text-xl">Loading...</div>;
     }
 
     return (
         <div className="min-h-screen bg-retro-dark p-4 md:p-8 font-retro">
+            {/* Retro BGM Music */}
+            <GameMusic autoPlay={true} />
+
             <div className="max-w-2xl mx-auto">
                 <div className="mb-6 flex items-center justify-between">
                     <Link href="/solo" className="text-gray-400 hover:text-white flex items-center gap-2 transition-colors font-pixel text-xs">
