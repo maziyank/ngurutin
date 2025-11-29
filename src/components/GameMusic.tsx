@@ -8,11 +8,11 @@ interface GameMusicProps {
 }
 
 export const GameMusic: React.FC<GameMusicProps> = ({ autoPlay = true }) => {
-    const [isPlaying, setIsPlaying] = useState(false);
     const [isMuted, setIsMuted] = useState(false);
     const audioContextRef = useRef<AudioContext | null>(null);
     const gainNodeRef = useRef<GainNode | null>(null);
-    const scheduledNotesRef = useRef<number[]>([]);
+    const isPlayingRef = useRef(false);
+    const loopTimeoutRef = useRef<number | null>(null);
 
     // Retro 8-bit melody pattern (frequencies in Hz)
     const melody = [
@@ -86,36 +86,37 @@ export const GameMusic: React.FC<GameMusicProps> = ({ autoPlay = true }) => {
             context.resume();
         }
 
+        isPlayingRef.current = true;
+
         const scheduleLoop = () => {
+            if (!isPlayingRef.current) return;
+
             const currentTime = context.currentTime;
             const melodyDuration = playMelody(context, gainNode, currentTime);
 
             // Schedule next loop
-            const timeoutId = window.setTimeout(() => {
-                if (isPlaying) {
-                    scheduleLoop();
-                }
+            loopTimeoutRef.current = window.setTimeout(() => {
+                scheduleLoop();
             }, melodyDuration * 1000);
-
-            scheduledNotesRef.current.push(timeoutId);
         };
 
         scheduleLoop();
-        setIsPlaying(true);
     };
 
     const stopMusic = () => {
-        // Clear all scheduled notes
-        scheduledNotesRef.current.forEach(id => clearTimeout(id));
-        scheduledNotesRef.current = [];
+        isPlayingRef.current = false;
+
+        // Clear scheduled timeout
+        if (loopTimeoutRef.current !== null) {
+            clearTimeout(loopTimeoutRef.current);
+            loopTimeoutRef.current = null;
+        }
 
         if (audioContextRef.current) {
             audioContextRef.current.close();
             audioContextRef.current = null;
             gainNodeRef.current = null;
         }
-
-        setIsPlaying(false);
     };
 
     const toggleMute = () => {

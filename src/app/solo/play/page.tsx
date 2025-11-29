@@ -18,6 +18,8 @@ export default function SoloPlayPage() {
     const [userOrder, setUserOrder] = useState<SurveyItem[]>([]);
     const [timeLeft, setTimeLeft] = useState(60);
     const [submitting, setSubmitting] = useState(false);
+    const [showResult, setShowResult] = useState(false);
+    const [resultData, setResultData] = useState<any>(null);
 
     const dragItem = useRef<number | null>(null);
     const dragOverItem = useRef<number | null>(null);
@@ -154,16 +156,10 @@ export default function SoloPlayPage() {
         if (submitting || !questionData) return;
         setSubmitting(true);
 
-        const correctOrder = questionData.items; // These are already sorted descending from API (wait, API returns sorted items?)
-        // Yes, generateQuestion returns items sorted by value.
-        // But wait, if I use the API response directly, I have the correct order.
-        // So I can calculate score here.
+        const correctOrder = questionData.items;
 
         let correctPositions = 0;
         userOrder.forEach((item, index) => {
-            // Compare IDs to check if position is correct
-            // The correctOrder from API is sorted by value (highest to lowest)
-            // So index 0 should be the highest value item
             if (item.id === correctOrder[index].id) {
                 correctPositions++;
             }
@@ -174,28 +170,40 @@ export default function SoloPlayPage() {
         const pointsGained = (correctPositions * 10) + (isPerfect ? 50 : 0);
         const timeTaken = 60 - timeLeft;
 
-        if (questionData.isPractice) {
-            // For practice mode, just show alert or redirect
-            alert(`PRACTICE COMPLETE!\nScore: ${pointsGained}\nTime: ${timeTaken}s`);
-            router.push("/solo");
-            return;
+        // Prepare result data
+        const result = {
+            userOrder,
+            correctOrder,
+            correctPositions,
+            totalItems: correctOrder.length,
+            accuracy,
+            isPerfect,
+            pointsGained,
+            timeTaken,
+            isPractice: questionData.isPractice
+        };
+
+        setResultData(result);
+        setShowResult(true);
+
+        // Submit to backend if not practice mode
+        if (!questionData.isPractice) {
+            try {
+                await fetch("/api/solo/submit", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        questionId: questionData.dbId,
+                        score: pointsGained,
+                        timeTaken: timeTaken
+                    }),
+                });
+            } catch (error) {
+                console.error("Failed to submit score", error);
+            }
         }
 
-        try {
-            await fetch("/api/solo/submit", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    questionId: questionData.dbId,
-                    score: pointsGained,
-                    timeTaken: timeTaken
-                }),
-            });
-            router.push("/solo");
-        } catch (error) {
-            console.error("Failed to submit score", error);
-            setSubmitting(false);
-        }
+        setSubmitting(false);
     };
 
     if (loading || !questionData) {
@@ -208,50 +216,158 @@ export default function SoloPlayPage() {
             <GameMusic autoPlay={true} />
 
             <div className="max-w-2xl mx-auto">
-                <div className="mb-6 flex items-center justify-between">
-                    <Link href="/solo" className="text-gray-400 hover:text-white flex items-center gap-2 transition-colors font-pixel text-xs">
-                        <ArrowLeft className="w-4 h-4" />
-                        QUIT GAME
-                    </Link>
-                    <div className={`flex items-center gap-2 font-pixel font-bold text-xl ${timeLeft < 10 ? 'text-red-500 animate-pulse' : 'text-yellow-400'}`}>
-                        <Clock size={20} />
-                        00:{timeLeft.toString().padStart(2, '0')}
-                    </div>
-                </div>
+                {showResult && resultData ? (
+                    // Result Screen
+                    <>
+                        <div className="mb-6 flex items-center justify-between">
+                            <Link href="/solo" className="text-gray-400 hover:text-white flex items-center gap-2 transition-colors font-pixel text-xs">
+                                <ArrowLeft className="w-4 h-4" />
+                                BACK TO MENU
+                            </Link>
+                        </div>
 
-                <div className="bg-white p-6 mb-6 pixel-border relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-2 h-full bg-pixel-blue"></div>
-                    <div className="flex items-center gap-2 mb-2 text-pixel-blue font-bold text-xs tracking-wide uppercase font-pixel">
-                        {questionData.category}
-                    </div>
-                    <h2 className="text-3xl font-bold text-black mb-2 font-retro uppercase">{questionData.question}</h2>
-                    <p className="text-gray-500 text-lg italic">{questionData.context}</p>
-                </div>
+                        {/* Score Summary */}
+                        <div className="bg-gradient-to-br from-indigo-900 to-purple-900 p-8 mb-6 pixel-border relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-yellow-400 opacity-10 rounded-full -mr-16 -mt-16"></div>
 
-                <div className="mb-8">
-                    {userOrder.map((item, index) => (
-                        <SortableItem
-                            key={item.id}
-                            item={item}
-                            index={index}
-                            totalItems={userOrder.length}
-                            onMoveUp={() => handleMove(index, 'up')}
-                            onMoveDown={() => handleMove(index, 'down')}
-                            onDragStart={handleDragStart}
-                            onDragEnter={handleDragEnter}
-                            onDragEnd={handleDragEnd}
-                            onDragOver={handleDragOver}
-                        />
-                    ))}
-                </div>
+                            <div className="text-center relative z-10">
+                                <div className="text-yellow-400 font-pixel text-xs mb-2 animate-pulse">
+                                    {resultData.isPerfect ? '★ PERFECT SCORE! ★' : resultData.isPractice ? 'PRACTICE MODE' : 'GAME COMPLETE'}
+                                </div>
+                                <div className="text-6xl font-bold text-white mb-4 font-pixel">
+                                    {resultData.pointsGained} PTS
+                                </div>
 
-                <Button
-                    onClick={() => handleSubmit(false)}
-                    className="w-full py-4 text-lg bg-pixel-blue hover:bg-indigo-600 text-white font-bold pixel-btn shadow-none font-pixel"
-                    disabled={submitting}
-                >
-                    {submitting ? 'SUBMITTING...' : 'SUBMIT ANSWER'}
-                </Button>
+                                {/* Statistics Grid */}
+                                <div className="grid grid-cols-3 gap-4 mt-6">
+                                    <div className="bg-black/30 p-4 pixel-border">
+                                        <div className="text-gray-400 text-xs font-pixel mb-1">ACCURACY</div>
+                                        <div className="text-2xl font-bold text-white font-pixel">{resultData.accuracy}%</div>
+                                    </div>
+                                    <div className="bg-black/30 p-4 pixel-border">
+                                        <div className="text-gray-400 text-xs font-pixel mb-1">TIME</div>
+                                        <div className="text-2xl font-bold text-white font-pixel">{resultData.timeTaken}s</div>
+                                    </div>
+                                    <div className="bg-black/30 p-4 pixel-border">
+                                        <div className="text-gray-400 text-xs font-pixel mb-1">CORRECT</div>
+                                        <div className="text-2xl font-bold text-white font-pixel">{resultData.correctPositions}/{resultData.totalItems}</div>
+                                    </div>
+                                </div>
+
+                                {/* Score Breakdown */}
+                                <div className="mt-6 bg-black/30 p-4 pixel-border text-left">
+                                    <div className="text-yellow-400 font-pixel text-xs mb-3">SCORE BREAKDOWN</div>
+                                    <div className="space-y-2 text-sm">
+                                        <div className="flex justify-between text-white">
+                                            <span className="font-pixel text-xs">Correct Positions ({resultData.correctPositions} × 10)</span>
+                                            <span className="font-pixel text-xs">{resultData.correctPositions * 10} pts</span>
+                                        </div>
+                                        {resultData.isPerfect && (
+                                            <div className="flex justify-between text-yellow-400">
+                                                <span className="font-pixel text-xs">Perfect Bonus</span>
+                                                <span className="font-pixel text-xs">+50 pts</span>
+                                            </div>
+                                        )}
+                                        <div className="border-t border-gray-600 pt-2 flex justify-between text-white font-bold">
+                                            <span className="font-pixel text-xs">TOTAL</span>
+                                            <span className="font-pixel text-xs">{resultData.pointsGained} pts</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Question Info */}
+                        <div className="bg-white p-6 mb-6 pixel-border relative overflow-hidden">
+                            <div className="absolute top-0 left-0 w-2 h-full bg-pixel-blue"></div>
+                            <div className="flex items-center gap-2 mb-2 text-pixel-blue font-bold text-xs tracking-wide uppercase font-pixel">
+                                {questionData.category}
+                            </div>
+                            <h2 className="text-3xl font-bold text-black mb-2 font-retro uppercase">{questionData.question}</h2>
+                            <p className="text-gray-500 text-lg italic">{questionData.context}</p>
+                        </div>
+
+                        {/* Results with Correct Answers */}
+                        <div className="mb-6">
+                            <h3 className="text-yellow-400 font-pixel text-sm mb-4">YOUR ANSWERS:</h3>
+                            {resultData.userOrder.map((item: SurveyItem, index: number) => {
+                                const correctIndex = resultData.correctOrder.findIndex((ci: SurveyItem) => ci.id === item.id);
+                                return (
+                                    <SortableItem
+                                        key={item.id}
+                                        item={item}
+                                        index={index}
+                                        totalItems={resultData.userOrder.length}
+                                        onMoveUp={() => { }}
+                                        onMoveDown={() => { }}
+                                        onDragStart={() => { }}
+                                        onDragEnter={() => { }}
+                                        onDragEnd={() => { }}
+                                        onDragOver={() => { }}
+                                        isResultMode={true}
+                                        correctIndex={correctIndex}
+                                    />
+                                );
+                            })}
+                        </div>
+
+                        {/* Back Button */}
+                        <Button
+                            onClick={() => router.push("/solo")}
+                            className="w-full py-4 text-lg bg-pixel-green hover:bg-green-500 text-white font-bold pixel-btn shadow-none font-pixel"
+                        >
+                            CONTINUE
+                        </Button>
+                    </>
+                ) : (
+                    // Game Screen
+                    <>
+                        <div className="mb-6 flex items-center justify-between">
+                            <Link href="/solo" className="text-gray-400 hover:text-white flex items-center gap-2 transition-colors font-pixel text-xs">
+                                <ArrowLeft className="w-4 h-4" />
+                                QUIT GAME
+                            </Link>
+                            <div className={`flex items-center gap-2 font-pixel font-bold text-xl ${timeLeft < 10 ? 'text-red-500 animate-pulse' : 'text-yellow-400'}`}>
+                                <Clock size={20} />
+                                00:{timeLeft.toString().padStart(2, '0')}
+                            </div>
+                        </div>
+
+                        <div className="bg-white p-6 mb-6 pixel-border relative overflow-hidden">
+                            <div className="absolute top-0 left-0 w-2 h-full bg-pixel-blue"></div>
+                            <div className="flex items-center gap-2 mb-2 text-pixel-blue font-bold text-xs tracking-wide uppercase font-pixel">
+                                {questionData.category}
+                            </div>
+                            <h2 className="text-3xl font-bold text-black mb-2 font-retro uppercase">{questionData.question}</h2>
+                            <p className="text-gray-500 text-lg italic">{questionData.context}</p>
+                        </div>
+
+                        <div className="mb-8">
+                            {userOrder.map((item, index) => (
+                                <SortableItem
+                                    key={item.id}
+                                    item={item}
+                                    index={index}
+                                    totalItems={userOrder.length}
+                                    onMoveUp={() => handleMove(index, 'up')}
+                                    onMoveDown={() => handleMove(index, 'down')}
+                                    onDragStart={handleDragStart}
+                                    onDragEnter={handleDragEnter}
+                                    onDragEnd={handleDragEnd}
+                                    onDragOver={handleDragOver}
+                                />
+                            ))}
+                        </div>
+
+                        <Button
+                            onClick={() => handleSubmit(false)}
+                            className="w-full py-4 text-lg bg-pixel-blue hover:bg-indigo-600 text-white font-bold pixel-btn shadow-none font-pixel"
+                            disabled={submitting}
+                        >
+                            {submitting ? 'SUBMITTING...' : 'SUBMIT ANSWER'}
+                        </Button>
+                    </>
+                )}
             </div>
         </div>
     );
