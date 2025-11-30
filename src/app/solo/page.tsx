@@ -128,7 +128,7 @@ export default function SoloPage() {
                                         href="/solo/play"
                                         className="w-full bg-pixel-green hover:bg-green-500 text-white font-bold py-4 px-6 pixel-btn flex items-center justify-center gap-2 font-pixel text-sm"
                                     >
-                                        MAIN PERINGKAT
+                                        MAIN SEKARANG
                                     </Link>
                                 </div>
                             ) : questionStatus?.played ? (
