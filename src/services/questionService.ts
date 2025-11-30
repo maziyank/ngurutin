@@ -8,30 +8,30 @@ const generateId = () => Math.random().toString(36).substr(2, 9);
 const getCategoryPrompt = (category: CategoryId): string => {
     switch (category) {
         case 'movies':
-            return "Fokus topik: Film Box Office, Aktor/Aktris Terkaya, Penghargaan Oscar, Rating Film IMDb/Rotten Tomatoes, Durasi Film, Jumlah Penonton.";
+            return "Fokus topik: Seputar dunia perfilman.";
         case 'football':
-            return "Fokus topik: Statistik Sepak Bola Dunia atau Liga Top Eropa. Jumlah Gol Pemain (All time/Season), Harga Transfer Pemain, Kapasitas Stadion, Ranking FIFA Negara, Jumlah Trofi Klub (UCL/League).";
+            return "Fokus topik: Seputar statistik dan fakta menarik dalam sepak bola.";
         case 'basketball':
-            return "Fokus topik: NBA & Basket Dunia. Poin per game (PPG), Tinggi Badan Pemain NBA, Jumlah Cincin Juara, Gaji Pemain NBA, Kapasitas Arena.";
+            return "Fokus topik: Seputar statistik dan fakta menarik dalam bola basket.";
         case 'badminton':
-            return "Fokus topik: Badminton Dunia (BWF). Ranking BWF, Jumlah Gelar Juara (All England/Olimpiade/World Champ), Hadiah Uang Turnamen, Usia Atlet Legendaris.";
+            return "Fokus topik: Seputar statistik dan fakta menarik dalam bulutangkis.";
         case 'tennis':
-            return "Fokus topik: Tenis Lapangan (ATP/WTA). Jumlah Gelar Grand Slam, Lama menjadi Ranking 1 Dunia, Ace terbanyak, Kecepatan Servis, Total Hadiah Uang.";
+            return "Fokus topik: Seputar statistik dan fakta menarik dalam tenis.";
         case 'celebrity':
-            return "Fokus topik: Pengikut Instagram/Twitter/TikTok, Kekayaan Bersih (Net Worth), Jumlah Album Terjual, Tinggi Badan Selebriti, Tahun Lahir.";
+            return "Fokus topik: Seputar selebriti dan tokoh terkenal.";
         case 'geo_indo':
-            return "Fokus topik: KHUSUS INDONESIA. Luas Provinsi, Populasi Kota/Kabupaten, Tinggi Gunung di Indonesia, Panjang Sungai di Indonesia, Jumlah Pulau per Provinsi.";
+            return "Fokus topik: Geografi dan demografi Indonesia.";
         case 'geo_world':
-            return "Fokus topik: Geografi Internasional. Populasi Negara, Luas Wilayah Negara, Tinggi Gedung Pencakar Langit, Panjang Sungai Dunia, Suhu Rata-rata Kota Dunia.";
+            return "Fokus topik: Geografi dan demografi dunia.";
         case 'history':
-            return "Fokus topik: Sejarah Dunia & Indonesia. Tahun Peristiwa Penting (Perang/Kemerdekaan), Durasi Kekuasaan Kerajaan/Dinasti, Usia Tokoh Sejarah saat meninggal, Tahun Penemuan Benda.";
+            return "Fokus topik: Peristiwa dan fakta sejarah.";
         case 'politics':
-            return "Fokus topik: Politik Dunia. Masa Jabatan Pemimpin Negara, PDB (GDP) Negara, Indeks Korupsi, Jumlah Anggota Parlemen, Anggaran Militer Negara.";
+            return "Fokus topik: Seputar politik dan pemerintahan.";
         case 'technology':
-            return "Fokus topik: Pengguna Aplikasi/Medsos, Kecepatan Internet Negara, Penjualan Smartphone, Valuasi Perusahaan Tech, Bahasa Pemrograman Populer.";
+            return "Fokus topik: Seputar teknologi dan inovasi.";
         case 'general':
         default:
-            return "Fokus topik: Bebas (Makanan, Hewan, Sains, Budaya Pop, Barang Mewah, Kecepatan Hewan, dll).";
+            return "Fokus topik: Bebas.";
     }
 };
 
