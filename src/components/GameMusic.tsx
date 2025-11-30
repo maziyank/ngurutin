@@ -15,24 +15,67 @@ export const GameMusic: React.FC<GameMusicProps> = ({ autoPlay = true }) => {
     const loopTimeoutRef = useRef<number | null>(null);
 
     // Retro 8-bit melody pattern (frequencies in Hz)
+    // Burung Hantu melody (frequencies in Hz, assuming C4 as '1')
     const melody = [
-        { note: 523.25, duration: 0.2 }, // C5
-        { note: 659.25, duration: 0.2 }, // E5
-        { note: 783.99, duration: 0.2 }, // G5
-        { note: 659.25, duration: 0.2 }, // E5
-        { note: 523.25, duration: 0.2 }, // C5
-        { note: 587.33, duration: 0.2 }, // D5
-        { note: 659.25, duration: 0.4 }, // E5
+        // "Matahari terbenam, hari mulai malam"
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 261.63, duration: 0.2 }, // C4 (1)
+        { note: 493.88, duration: 0.2 }, // B4 (7)
+        { note: 261.63, duration: 0.2 }, // C4 (1)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 261.63, duration: 0.2 }, // C4 (1)
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 293.66, duration: 0.2 }, // D4 (2)
+        { note: 261.63, duration: 0.2 }, // C4 (1)
+        { note: 293.66, duration: 0.2 }, // D4 (2)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 261.63, duration: 0.4 }, // C4 (1)
         { note: 0, duration: 0.2 },      // Rest
-        { note: 392.00, duration: 0.2 }, // G4
-        { note: 493.88, duration: 0.2 }, // B4
-        { note: 587.33, duration: 0.2 }, // D5
-        { note: 493.88, duration: 0.2 }, // B4
-        { note: 392.00, duration: 0.2 }, // G4
-        { note: 440.00, duration: 0.2 }, // A4
-        { note: 493.88, duration: 0.4 }, // B4
+
+        // "Terdengar burung hantu, suaranya merdu"
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 261.63, duration: 0.2 }, // C4 (1)
+        { note: 493.88, duration: 0.2 }, // B4 (7)
+        { note: 261.63, duration: 0.2 }, // C4 (1)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 261.63, duration: 0.2 }, // C4 (1)
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 293.66, duration: 0.2 }, // D4 (2)
+        { note: 261.63, duration: 0.2 }, // C4 (1)
+        { note: 293.66, duration: 0.2 }, // D4 (2)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 261.63, duration: 0.4 }, // C4 (1)
+        { note: 0, duration: 0.2 },      // Rest
+
+        // "Kukuk kukuk kukuk kukuk kukuk" (first line)
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 349.23, duration: 0.2 }, // F4 (4)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 349.23, duration: 0.2 }, // F4 (4)
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 329.63, duration: 0.4 }, // E4 (3)
+        { note: 0, duration: 0.2 },      // Rest
+
+        // "Kukuk kukuk kukuk kukuk kukuk" (second line)
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 349.23, duration: 0.2 }, // F4 (4)
+        { note: 329.63, duration: 0.2 }, // E4 (3)
+        { note: 349.23, duration: 0.2 }, // F4 (4)
+        { note: 392.00, duration: 0.2 }, // G4 (5)
+        { note: 329.63, duration: 0.4 }, // E4 (3)
         { note: 0, duration: 0.2 },      // Rest
     ];
+
 
     const playNote = (frequency: number, startTime: number, duration: number, context: AudioContext, gainNode: GainNode) => {
         if (frequency === 0) return; // Rest

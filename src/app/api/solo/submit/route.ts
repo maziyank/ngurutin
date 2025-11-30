@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/prisma';
 
 export async function POST(request: Request) {
     try {
@@ -13,42 +11,42 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const { questionId, score, timeTaken } = await request.json();
+        const { questionSetId, totalScore, timeTaken, category } = await request.json();
 
-        if (!questionId || score === undefined || timeTaken === undefined) {
+        if (!questionSetId || totalScore === undefined || timeTaken === undefined || !category) {
             return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
         }
 
-        // Verify question exists and is active (optional, but good practice)
-        // For now, we just check if it exists to link the score
-        const question = await prisma.question.findUnique({
-            where: { id: questionId },
+        // Verify questionSet exists
+        const questionSet = await prisma.questionSet.findUnique({
+            where: { id: questionSetId },
         });
 
-        if (!question) {
-            return NextResponse.json({ error: 'Question not found' }, { status: 404 });
+        if (!questionSet) {
+            return NextResponse.json({ error: 'Question set not found' }, { status: 404 });
         }
 
         // Check if already played
         const existingScore = await prisma.score.findUnique({
             where: {
-                userId_questionId: {
+                userId_questionSetId: {
                     userId: session.user.id,
-                    questionId: questionId,
+                    questionSetId: questionSetId,
                 },
             },
         });
 
         if (existingScore) {
-            return NextResponse.json({ error: 'You have already submitted a score for this question' }, { status: 400 });
+            return NextResponse.json({ error: 'You have already submitted a score for this question set' }, { status: 400 });
         }
 
         // Save score
         const newScore = await prisma.score.create({
             data: {
                 userId: session.user.id,
-                questionId: questionId,
-                score: score,
+                questionSetId: questionSetId,
+                category: category,
+                totalScore: totalScore,
                 timeTaken: timeTaken,
             },
         });

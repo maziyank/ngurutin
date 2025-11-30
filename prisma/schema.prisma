@@ -6,8 +6,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -58,26 +59,49 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-model Question {
-  id            String   @id @default(cuid())
-  content       String   // JSON stringified question data
+model QuestionSet {
+  id            String     @id @default(cuid())
   category      String
-  activeAt      DateTime // When this question became active
-  expiresAt     DateTime // When this question expires (1 hour later)
-  createdAt     DateTime @default(now())
+  activeAt      DateTime   // When this set became active
+  expiresAt     DateTime   // When this set expires (1 hour later)
+  createdAt     DateTime   @default(now())
+  questions     Question[]
   scores        Score[]
+  
+  @@index([category, activeAt])
+  @@index([activeAt])
+}
+
+model Question {
+  id            String      @id @default(cuid())
+  questionSetId String
+  content       String      // JSON stringified question data
+  order         Int         // 1-5, order in the set
+  createdAt     DateTime    @default(now())
+  
+  questionSet   QuestionSet @relation(fields: [questionSetId], references: [id], onDelete: Cascade)
+  
+  @@index([questionSetId, order])
 }
 
 model Score {
-  id         String   @id @default(cuid())
-  userId     String
-  questionId String
-  score      Int
-  timeTaken  Int      // in seconds
-  createdAt  DateTime @default(now())
+  id              String      @id @default(cuid())
+  userId          String
+  questionSetId   String
+  category        String      // Denormalized for easier querying
+  totalScore      Int         // Total score from 5 questions
+  timeTaken       Int         // Total time in seconds
+  createdAt       DateTime    @default(now())
   
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionSet     QuestionSet @relation(fields: [questionSetId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, questionSetId])
+  @@index([category, totalScore])
+  @@index([totalScore])
+}
 
-  @@unique([userId, questionId]) // One score per user per question
+model GenerationLock {
+  key       String   @id
+  createdAt DateTime @default(now())
 }

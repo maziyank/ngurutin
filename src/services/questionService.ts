@@ -1,7 +1,7 @@
 import { CategoryId } from '@/types';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
+import { CATEGORIES } from '@/lib/constants';
 
-const prisma = new PrismaClient();
 
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
@@ -158,37 +158,165 @@ ${JSON.stringify(getJsonSchema(), null, 2)}`;
     return questionData;
 };
 
-export const saveQuestionToDb = async (questionData: any) => {
+export const saveQuestionSetToDb = async (category: CategoryId) => {
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour from now
 
-    return await prisma.question.create({
+    // Generate 5 questions for this category in parallel for speed
+    // We pass empty previousTopics for now as parallel generation doesn't know about each other
+    // But we can rely on the AI to be diverse enough or filter duplicates later if needed
+    const questionPromises = Array(5).fill(null).map(() => generateQuestion(category, []));
+
+    let questions;
+    try {
+        questions = await Promise.all(questionPromises);
+    } catch (error) {
+        console.error("Failed to generate questions in parallel, falling back to sequential", error);
+        // Fallback to sequential if parallel fails (e.g. rate limit)
+        questions = [];
+        const previousTopics: string[] = [];
+        for (let i = 0; i < 5; i++) {
+            const q = await generateQuestion(category, previousTopics);
+            questions.push(q);
+            previousTopics.push(q.question);
+        }
+    }
+
+    // Create QuestionSet with 5 questions
+    const questionSet = await prisma.questionSet.create({
         data: {
-            content: JSON.stringify(questionData),
-            category: questionData.category,
+            category,
             activeAt: now,
             expiresAt: expiresAt,
+            questions: {
+                create: questions.map((q, index) => ({
+                    content: JSON.stringify(q),
+                    order: index + 1, // 1-5
+                })),
+            },
+        },
+        include: {
+            questions: {
+                orderBy: {
+                    order: 'asc',
+                },
+            },
         },
     });
+
+    return questionSet;
 };
 
-export const getLatestActiveQuestion = async () => {
+export const getLatestActiveQuestionSet = async (category?: CategoryId) => {
     const now = new Date();
-    const question = await prisma.question.findFirst({
+
+    const questionSet = await prisma.questionSet.findFirst({
         where: {
             activeAt: { lte: now },
             expiresAt: { gt: now },
+            ...(category && { category }),
+        },
+        include: {
+            questions: {
+                orderBy: {
+                    order: 'asc',
+                },
+            },
         },
         orderBy: {
             activeAt: 'desc',
         },
     });
 
-    if (question) {
+    if (questionSet) {
         return {
-            ...JSON.parse(question.content),
-            dbId: question.id, // Include DB ID for tracking
+            id: questionSet.id,
+            category: questionSet.category,
+            activeAt: questionSet.activeAt,
+            expiresAt: questionSet.expiresAt,
+            questions: questionSet.questions.map(q => ({
+                ...JSON.parse(q.content),
+                dbId: q.id,
+                order: q.order,
+            })),
         };
     }
     return null;
+};
+
+export const getOrGenerateActiveQuestionSet = async () => {
+    const LOCK_KEY = 'global_generation_lock';
+    const MAX_RETRIES = 10;
+    const RETRY_DELAY = 1000; // 1 second
+
+    for (let i = 0; i < MAX_RETRIES; i++) {
+        // 1. Try to get existing active set
+        const existingSet = await getLatestActiveQuestionSet();
+        if (existingSet) {
+            return existingSet;
+        }
+
+        // 2. Try to acquire lock
+        try {
+            await prisma.generationLock.create({
+                data: { key: LOCK_KEY },
+            });
+        } catch (error) {
+            // Lock exists, wait and retry
+            console.log(`Generation locked, waiting... (Attempt ${i + 1}/${MAX_RETRIES})`);
+            await new Promise(resolve => setTimeout(resolve, RETRY_DELAY));
+            continue;
+        }
+
+        // 3. Lock acquired, generate new set
+        try {
+            // Double check just in case
+            const doubleCheck = await getLatestActiveQuestionSet();
+            if (doubleCheck) {
+                return doubleCheck;
+            }
+
+            // Pick a random category
+            const randomCategory = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+            console.log(`Generating new question set for category: ${randomCategory.id}`);
+
+            const newSet = await saveQuestionSetToDb(randomCategory.id);
+
+            return {
+                id: newSet.id,
+                category: newSet.category,
+                activeAt: newSet.activeAt,
+                expiresAt: newSet.expiresAt,
+                questions: newSet.questions.map(q => ({
+                    ...JSON.parse(q.content),
+                    dbId: q.id,
+                    order: q.order,
+                })),
+            };
+        } catch (error) {
+            console.error("Failed to generate new question set:", error);
+            throw error;
+        } finally {
+            // 4. Release lock
+            try {
+                await prisma.generationLock.delete({
+                    where: { key: LOCK_KEY },
+                });
+            } catch (e) {
+                // Ignore if already deleted
+            }
+        }
+    }
+
+    throw new Error('Timed out waiting for question generation');
+};
+
+// Legacy function - kept for backward compatibility but deprecated
+export const saveQuestionToDb = async (questionData: any) => {
+    throw new Error('saveQuestionToDb is deprecated. Use saveQuestionSetToDb instead.');
+};
+
+// Legacy function - kept for backward compatibility but deprecated
+export const getLatestActiveQuestion = async () => {
+    throw new Error('getLatestActiveQuestion is deprecated. Use getLatestActiveQuestionSet instead.');
 };

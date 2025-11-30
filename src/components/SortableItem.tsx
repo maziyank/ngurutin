@@ -7,6 +7,7 @@ import { SurveyItem } from '@/types';
 interface SortableItemProps {
     item: SurveyItem;
     index: number;
+    initialIndex: number;
     totalItems: number;
     onMoveUp: (index: number) => void;
     onMoveDown: (index: number) => void;
@@ -21,6 +22,7 @@ interface SortableItemProps {
 export const SortableItem: React.FC<SortableItemProps> = ({
     item,
     index,
+    initialIndex,
     totalItems,
     onMoveUp,
     onMoveDown,
@@ -61,7 +63,7 @@ export const SortableItem: React.FC<SortableItemProps> = ({
         }
     } else {
         // Assign varied colors during gameplay (not in result mode)
-        statusColor = `${colorPalette[index % colorPalette.length]} border-black`;
+        statusColor = `${colorPalette[initialIndex % colorPalette.length]} border-black`;
     }
 
     const handleDragStartInternal = (e: React.DragEvent<HTMLDivElement>) => {
@@ -101,7 +103,7 @@ export const SortableItem: React.FC<SortableItemProps> = ({
             className={`
         relative flex items-center p-4 mb-3 pixel-border transition-all duration-200
         ${statusColor}
-        ${!isResultMode ? 'cursor-grab active:cursor-grabbing hover:bg-yellow-50' : ''}
+        ${!isResultMode ? 'cursor-grab active:cursor-grabbing hover:border-yellow-50' : ''}
         ${isDraggedOver && !isResultMode ? 'bg-indigo-100' : ''}
       `}
         >
@@ -109,7 +111,7 @@ export const SortableItem: React.FC<SortableItemProps> = ({
                 {!isResultMode ? (
                     <GripVertical className="text-black" size={20} />
                 ) : (
-                    <span className="font-pixel text-sm">#{index + 1}</span>
+                    <span className="font-pixel text-md">#{index + 1}</span>
                 )}
             </div>
 
@@ -117,7 +119,7 @@ export const SortableItem: React.FC<SortableItemProps> = ({
                 <h3 className="font-bold text-black text-xl font-retro uppercase tracking-wide">{item.label}</h3>
                 {isResultMode && (
                     <div className="flex items-center gap-2 mt-1">
-                        <span className="text-white font-mono font-bold bg-blue-600 px-2 py-0.5 text-sm border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                        <span className="text-white font-mono font-bold bg-blue-600 px-2 py-0.5 text-md border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
                             {item.displayValue}
                         </span>
                         {statusIcon}

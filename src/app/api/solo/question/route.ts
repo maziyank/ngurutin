@@ -1,10 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { getLatestActiveQuestion } from '@/services/questionService';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { getOrGenerateActiveQuestionSet } from '@/services/questionService';
+import { prisma } from '@/lib/prisma';
 
 export async function GET() {
     try {
@@ -14,37 +12,37 @@ export async function GET() {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const question = await getLatestActiveQuestion();
+        const questionSet = await getOrGenerateActiveQuestionSet();
 
-        if (!question) {
-            return NextResponse.json({ message: 'No active question found' }, { status: 404 });
+        if (!questionSet) {
+            return NextResponse.json({ message: 'No active question set found' }, { status: 404 });
         }
 
-        // Check if user has already played this question
+        // Check if user has already played this question set
         const existingScore = await prisma.score.findUnique({
             where: {
-                userId_questionId: {
+                userId_questionSetId: {
                     userId: session.user.id,
-                    questionId: question.dbId,
+                    questionSetId: questionSet.id,
                 },
             },
         });
 
         if (existingScore) {
             return NextResponse.json({
-                message: 'You have already played this question',
+                message: 'You have already played this question set',
                 played: true,
                 score: existingScore
             });
         }
 
         return NextResponse.json({
-            question,
+            questionSet,
             played: false
         });
 
     } catch (error) {
-        console.error('Error fetching solo question:', error);
+        console.error('Error fetching solo question set:', error);
         return NextResponse.json(
             { error: 'Internal Server Error' },
             { status: 500 }

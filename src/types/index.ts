@@ -20,11 +20,7 @@ export type GameState =
     | 'LOADING'
     | 'PLAYING'
     | 'RESULT'
-    | 'ERROR'
-    | 'MP_LOBBY'
-    | 'MP_ROOM'
-    | 'MP_PLAYING'
-    | 'MP_RESULT';
+    | 'ERROR';
 
 export interface ScoreBoard {
     correct: number;
@@ -60,22 +56,4 @@ export interface LeaderboardEntry {
     name: string;
     score: number;
     isUser: boolean;
-}
-
-export interface MPPlayer {
-    id: string;
-    name: string;
-    isReady: boolean;
-    progress: number;
-    score: number;
-    finished: boolean;
-    isHost?: boolean;
-}
-
-export interface MPRoom {
-    roomId: string;
-    players: MPPlayer[];
-    status: 'WAITING' | 'PLAYING' | 'FINISHED';
-    category: CategoryId;
-    questionData?: SurveyQuestion;
 }

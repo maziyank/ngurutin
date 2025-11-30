@@ -3,8 +3,6 @@
 import { signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 
 export default function LoginPage() {
     const { data: session } = useSession();
@@ -12,28 +10,26 @@ export default function LoginPage() {
 
     useEffect(() => {
         if (session) {
-            router.push("/solo");
+            router.push("/");
         }
     }, [session, router]);
 
     return (
         <div className="min-h-screen bg-retro-dark flex flex-col items-center justify-center p-4">
-            <div className="w-full max-w-md bg-white p-8 pixel-border shadow-pixel-lg">
-                <div className="mb-8">
-                    <Link href="/" className="text-gray-500 hover:text-black flex items-center gap-2 transition-colors font-pixel text-xs">
-                        <ArrowLeft className="w-4 h-4" />
-                        BACK TO HOME
-                    </Link>
-                </div>
-
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold text-black mb-2 font-pixel tracking-tighter">WELCOME BACK</h1>
-                    <p className="text-gray-500 font-retro text-xl">INSERT COIN TO CONTINUE</p>
+            <div className="w-full max-w-lg bg-indigo-400 p-8 pixel-border shadow-pixel-lg">
+                <div className="text-center space-y-2 mb-5">
+                    <h1 className="flex flex-col text-2xl md:text-4xl font-bold text-white font-pixel tracking-tighter text-yellow-400 drop-shadow-[4px_4px_0_rgba(0,0,0,1)] mb-5">
+                        <span className="text-blue-600 w-full">LOMBA</span>
+                        <span className="text-yellow-400 w-full">NGURUTIN</span>
+                    </h1>
+                    <p className="text-blue-800 font-pixel text-xs tracking-widest animate-pulse">
+                        Login untuk bermain
+                    </p>
                 </div>
 
                 <button
                     onClick={() => signIn("google")}
-                    className="w-full bg-white text-black font-bold py-4 px-4 pixel-btn hover:bg-gray-100 transition-all flex items-center justify-center gap-3 font-pixel text-xs"
+                    className="w-full bg-yellow-100 text-black font-bold py-4 px-4 pixel-btn hover:bg-yellow-400 transition-all flex items-center justify-center gap-3 font-pixel text-xs"
                 >
                     <svg className="w-5 h-5" viewBox="0 0 24 24">
                         <path

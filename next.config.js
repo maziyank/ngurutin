@@ -2,13 +2,7 @@
 const nextConfig = {
     reactStrictMode: true,
     transpilePackages: ['lucide-react'],
-    webpack: (config) => {
-        config.externals.push({
-            'utf-8-validate': 'commonjs utf-8-validate',
-            'bufferutil': 'commonjs bufferutil',
-        });
-        return config;
-    },
+    transpilePackages: ['lucide-react'],
 };
 
 module.exports = nextConfig;
