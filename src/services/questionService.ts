@@ -117,7 +117,7 @@ ${JSON.stringify(getJsonSchema(), null, 2)}`;
                 { role: 'user', content: userPrompt }
             ],
             response_format: { type: 'json_object' },
-            temperature: 0.8,
+            temperature: 1.0,
         }),
     });
 
