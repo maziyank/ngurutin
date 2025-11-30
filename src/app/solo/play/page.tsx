@@ -195,8 +195,11 @@ export default function SoloPlayPage() {
 
     if (loading || !questionSet) {
         return (
-            <div className="min-h-screen bg-retro-dark flex items-center justify-center text-white font-pixel text-xs animate-bounce">
-                LOADING...
+            <div className="min-h-screen bg-retro-dark flex items-center justify-center text-white font-pixel text-xs">
+                <>
+                    <span className="animate-spin mr-2 animate-bounce">⏳</span>
+                    MEMUAT...
+                </>
             </div>
         );
     }
