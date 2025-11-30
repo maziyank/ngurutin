@@ -74,7 +74,7 @@ export default function SoloPage() {
     };
 
     if (status === "loading" || loading) {
-        return <div className="min-h-screen bg-retro-dark flex items-center justify-center text-white font-pixel text-xs">LOADING...</div>;
+        return <div className="min-h-screen bg-retro-dark flex items-center justify-center text-white font-pixel text-xs">MEMUAT...</div>;
     }
 
     if (!session) return null;
@@ -85,13 +85,13 @@ export default function SoloPage() {
                 <div className="mb-8 flex items-center justify-between">
                     <Link href="/" className="text-gray-400 hover:text-white flex items-center gap-2 transition-colors font-pixel text-xs">
                         <ArrowLeft className="w-4 h-4" />
-                        BACK TO HOME
+                        KEMBALI
                     </Link>
                     <div className="flex items-center gap-4">
                         <div className="text-right">
                             <div className="text-md text-yellow-400 font-pixel">{session.user?.name}</div>
                             <button className="font-bold text-white text-sm uppercase hover:text-blue-300 cursor-pointer" onClick={() => signOut()}>
-                                Logout
+                                Keluar
                             </button>
 
                         </div>
@@ -110,39 +110,39 @@ export default function SoloPage() {
                                 <Trophy className="w-32 h-32 text-white" />
                             </div>
 
-                            <h1 className="text-2xl font-bold text-white mb-2 font-pixel tracking-tighter text-yellow-400 drop-shadow-md">HOURLY CHALLENGE</h1>
-                            <p className="text-blue-200 mb-6 text-lg">COMPLETE 5 QUESTIONS. COMPETE GLOBALLY!</p>
+                            <h1 className="text-2xl font-bold text-white mb-2 font-pixel tracking-tighter text-yellow-400 drop-shadow-md">TANTANGAN PER JAM</h1>
+                            <p className="text-blue-200 mb-6 text-lg">SELESAIKAN 5 SOAL. BERSAING SECARA GLOBAL!</p>
 
                             {questionStatus?.questionSet && !questionStatus.played ? (
                                 <div>
                                     <div className="bg-black/30 p-4 border-2 border-white/20 mb-6">
                                         <div className="flex items-center gap-2 text-yellow-400 mb-2 font-pixel text-xs animate-pulse">
                                             <Clock className="w-4 h-4" />
-                                            <span>ACTIVE NOW</span>
+                                            <span>SEDANG AKTIF</span>
                                         </div>
                                         <h2 className="text-2xl font-bold text-white font-pixel uppercase">{questionStatus.questionSet.category}</h2>
-                                        <p className="text-blue-200 text-sm font-pixel mt-2">5 QUESTIONS • 5 MINUTES</p>
+                                        <p className="text-blue-200 text-sm font-pixel mt-2">5 SOAL • 5 MENIT</p>
                                     </div>
 
                                     <Link
                                         href="/solo/play"
                                         className="w-full bg-pixel-green hover:bg-green-500 text-white font-bold py-4 px-6 pixel-btn flex items-center justify-center gap-2 font-pixel text-sm"
                                     >
-                                        PLAY RANKED
+                                        MAIN PERINGKAT
                                     </Link>
                                 </div>
                             ) : questionStatus?.played ? (
                                 <div>
                                     <div className="bg-green-900/50 p-6 border-2 border-green-500 mb-6 text-center">
-                                        <div className="text-green-400 font-bold mb-1 font-pixel text-xs">SESSION CLEARED!</div>
+                                        <div className="text-green-400 font-bold mb-1 font-pixel text-xs">SESI SELESAI!</div>
                                         <div className="text-5xl font-bold text-white mb-2 font-pixel">{questionStatus.score?.totalScore} PTS</div>
                                         <div className="text-sm text-green-300 font-pixel">{questionStatus.score?.timeTaken}s</div>
                                     </div>
-                                    <p className="text-gray-400 text-center font-pixel text-xs animate-pulse">NEXT CHALLENGE LOADING...</p>
+                                    <p className="text-gray-400 text-center font-pixel text-xs animate-pulse">TANTANGAN BERIKUTNYA MEMUAT...</p>
                                 </div>
                             ) : (
                                 <div className="text-center py-8">
-                                    <p className="text-gray-400 mb-2 font-pixel text-xs">NO ACTIVE QUEST</p>
+                                    <p className="text-gray-400 mb-2 font-pixel text-xs">TIDAK ADA MISI AKTIF</p>
                                 </div>
                             )}
                         </div>
@@ -152,7 +152,7 @@ export default function SoloPage() {
                     <div>
                         <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2 font-pixel text-yellow-400">
                             <Trophy className="w-5 h-5" />
-                            LEADERBOARD
+                            PAPAN PERINGKAT
                         </h2>
                         <Leaderboard />
                     </div>

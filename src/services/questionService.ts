@@ -84,7 +84,7 @@ IMPORTANT RULES:
 1. Output must be valid JSON matching the schema
 2. Items array must be sorted in DESCENDING order (highest to lowest value)
 3. Use natural, engaging Indonesian language
-4. Provide 4-6 items to sort
+4. Provide 4-5 items to sort
 5. Include accurate, real-world data with sources`;
 
     const userPrompt = `Buatkan 1 pertanyaan kuis "Urutkan/Ranking" yang unik dan menarik dalam Bahasa Indonesia.
@@ -92,7 +92,7 @@ Kategori yang dipilih: ${category.toUpperCase()}.
 ${categoryInstruction}
 
 Hindari topik yang sudah pernah: ${previousTopics.join(", ")}.
-Pastikan ada 4 sampai 6 item untuk diurutkan.
+Pastikan ada 4 sampai 5 item untuk diurutkan.
 
 PENTING:
 1. Output JSON harus valid.
@@ -151,7 +151,7 @@ ${JSON.stringify(getJsonSchema(), null, 2)}`;
         question: data.question,
         context: data.context || 'Data terkini',
         category: data.category || category,
-        source: data.source || 'Various sources',
+        source: data.source || 'Berbagai sumber',
         items: itemsWithIds,
     };
 

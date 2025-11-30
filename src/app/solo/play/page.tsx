@@ -216,7 +216,7 @@ export default function SoloPlayPage() {
                         <div className="mb-6 flex items-center justify-between">
                             <Link href="/solo" className="text-gray-400 hover:text-white flex items-center gap-2 transition-colors font-pixel text-xs">
                                 <ArrowLeft className="w-4 h-4" />
-                                BACK TO MENU
+                                KEMBALI KE MENU
                             </Link>
                         </div>
 
@@ -225,7 +225,7 @@ export default function SoloPlayPage() {
 
                             <div className="text-center relative z-10">
                                 <div className="text-yellow-400 font-pixel text-xs mb-2 animate-pulse uppercase">
-                                    SESSION COMPLETE!
+                                    SESI SELESAI!
                                 </div>
                                 <div className="text-6xl font-bold text-white mb-4 font-pixel">
                                     {totalScore} PTS
@@ -233,25 +233,25 @@ export default function SoloPlayPage() {
 
                                 <div className="grid grid-cols-3 gap-4 mt-6">
                                     <div className="bg-black/30 p-4 pixel-border">
-                                        <div className="text-gray-400 text-xs font-pixel mb-1">CATEGORY</div>
+                                        <div className="text-gray-400 text-xs font-pixel mb-1">KATEGORI</div>
                                         <div className="text-lg font-bold text-white font-pixel uppercase">{questionSet.category}</div>
                                     </div>
                                     <div className="bg-black/30 p-4 pixel-border">
-                                        <div className="text-gray-400 text-xs font-pixel mb-1">TIME</div>
+                                        <div className="text-gray-400 text-xs font-pixel mb-1">WAKTU</div>
                                         <div className="text-2xl font-bold text-white font-pixel">{300 - timeLeft}s</div>
                                     </div>
                                     <div className="bg-black/30 p-4 pixel-border">
-                                        <div className="text-gray-400 text-xs font-pixel mb-1">QUESTIONS</div>
+                                        <div className="text-gray-400 text-xs font-pixel mb-1">SOAL</div>
                                         <div className="text-2xl font-bold text-white font-pixel">5/5</div>
                                     </div>
                                 </div>
 
                                 <div className="mt-6 bg-black/30 p-4 pixel-border text-left">
-                                    <div className="text-yellow-400 font-pixel text-xs mb-3">SCORE BREAKDOWN</div>
+                                    <div className="text-yellow-400 font-pixel text-xs mb-3">RINCIAN SKOR</div>
                                     <div className="space-y-2 text-sm">
                                         {questionScores.map((score: number, index: number) => (
                                             <div key={index} className="flex justify-between text-white">
-                                                <span className="font-pixel text-xs">Question {index + 1}</span>
+                                                <span className="font-pixel text-xs">Soal {index + 1}</span>
                                                 <span className="font-pixel text-xs">{score} pts</span>
                                             </div>
                                         ))}
@@ -268,7 +268,7 @@ export default function SoloPlayPage() {
                             onClick={() => router.push("/solo")}
                             className="w-full py-4 text-lg bg-pixel-green hover:bg-green-500 text-white font-bold pixel-btn shadow-none font-pixel"
                         >
-                            CONTINUE
+                            LANJUT
                         </Button>
                     </>
                 ) : showQuestionResult ? (
@@ -276,7 +276,7 @@ export default function SoloPlayPage() {
                     <>
                         <div className="mb-6 flex items-center justify-between">
                             <div className="text-yellow-400 font-pixel text-xs">
-                                QUESTION {currentQuestionIndex + 1}/5
+                                SOAL {currentQuestionIndex + 1}/5
                             </div>
                             <div className="text-gray-400 font-pixel text-xs">
                                 TOTAL: {totalScore} PTS
@@ -285,7 +285,7 @@ export default function SoloPlayPage() {
 
                         <div className="bg-gradient-to-br from-green-900 to-teal-900 p-8 mb-6 pixel-border text-center">
                             <div className="text-green-400 font-pixel text-xs mb-2 uppercase">
-                                {currentQuestionScore >= 50 ? 'PERFECT!' : 'COMPLETED'}
+                                {currentQuestionScore >= 50 ? 'SEMPURNA!' : 'SELESAI'}
                             </div>
                             <div className="text-5xl font-bold text-white mb-2 font-pixel">
                                 +{currentQuestionScore} PTS
@@ -296,7 +296,7 @@ export default function SoloPlayPage() {
                         </div>
 
                         <div className="bg-white p-6 mb-6 pixel-border">
-                            <h3 className="font-bold text-black mb-4 font-pixel text-xs uppercase">CORRECT ORDER:</h3>
+                            <h3 className="font-bold text-black mb-4 font-pixel text-xs uppercase">URUTAN BENAR:</h3>
                             <div className="space-y-2">
                                 {currentQuestion.items.map((item: any, index: number) => {
                                     const userIndex = userOrder.findIndex(u => u.id === item.id);
@@ -327,7 +327,7 @@ export default function SoloPlayPage() {
                             onClick={handleNextQuestion}
                             className="w-full py-4 text-lg bg-pixel-blue hover:bg-indigo-600 text-white font-bold pixel-btn shadow-none font-pixel"
                         >
-                            {currentQuestionIndex < 4 ? 'NEXT QUESTION' : 'VIEW RESULTS'} <ChevronRight size={20} className="inline" />
+                            {currentQuestionIndex < 4 ? 'SOAL BERIKUTNYA' : 'LIHAT HASIL'} <ChevronRight size={20} className="inline" />
                         </Button>
                     </>
                 ) : (
@@ -336,7 +336,7 @@ export default function SoloPlayPage() {
                         <div className="mb-6 flex items-center justify-between">
                             <Link href="/solo" className="text-gray-400 hover:text-white flex items-center gap-2 transition-colors font-pixel text-xs">
                                 <ArrowLeft className="w-4 h-4" />
-                                QUIT GAME
+                                KELUAR GAME
                             </Link>
                             <div className={`flex items-center gap-2 font-pixel font-bold text-xl ${timeLeft < 30 ? 'text-red-500 animate-pulse' : 'text-yellow-400'}`}>
                                 <Clock size={20} />
@@ -346,8 +346,8 @@ export default function SoloPlayPage() {
 
                         <div className="mb-6">
                             <div className="flex justify-between items-center mb-2">
-                                <span className="text-yellow-400 font-pixel text-xs">QUESTION {currentQuestionIndex + 1}/5</span>
-                                <span className="text-gray-400 font-pixel text-xs">SCORE: {totalScore} PTS</span>
+                                <span className="text-yellow-400 font-pixel text-xs">SOAL {currentQuestionIndex + 1}/5</span>
+                                <span className="text-gray-400 font-pixel text-xs">SKOR: {totalScore} PTS</span>
                             </div>
                             <div className="w-full h-3 bg-gray-800 pixel-border">
                                 <div
@@ -389,7 +389,7 @@ export default function SoloPlayPage() {
                             disabled={submitting}
                             className="w-full py-4 text-lg bg-pixel-green hover:bg-green-500 text-white font-bold pixel-btn shadow-none font-pixel"
                         >
-                            {submitting ? 'SUBMITTING...' : 'SUBMIT ANSWER'}
+                            {submitting ? 'MENGIRIM...' : 'KIRIM JAWABAN'}
                         </Button>
                     </>
                 )}

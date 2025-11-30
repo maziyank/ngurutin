@@ -67,7 +67,7 @@ export default function Home() {
     if (status === "loading") {
         return (
             <div className="min-h-screen bg-retro-dark flex items-center justify-center">
-                <div className="text-white font-pixel text-xs animate-pulse">LOADING...</div>
+                <div className="text-white font-pixel text-xs animate-pulse">MEMUAT...</div>
             </div>
         );
     }
@@ -137,13 +137,13 @@ export default function Home() {
                             ) : (
                                 <div className="flex items-center justify-center gap-2 group cursor-pointer" onClick={() => setIsEditing(true)}>
                                     <h2 className="text-2xl font-bold text-white font-pixel uppercase">
-                                        {session.user?.name || "PLAYER"}
+                                        {session.user?.name || "PEMAIN"}
                                     </h2>
                                     <Edit2 size={20} className="text-blue-100 hover:text-blue-400" />
                                 </div>
                             )}
                             <p className="text-yellow-400 text-sm font-pixel mt-2 font-bold">
-                                {userStats ? `${userStats.totalScore} PTS` : "LOADING..."}
+                                {userStats ? `${userStats.totalScore} PTS` : "MEMUAT..."}
                             </p>
                         </div>
                     </div>
@@ -156,7 +156,7 @@ export default function Home() {
                         className="w-full py-6 text-xl bg-pixel-green hover:bg-green-500 text-white font-bold pixel-btn shadow-[4px_4px_0_rgba(0,0,0,0.5)] active:translate-y-1 active:shadow-none transition-all font-pixel flex items-center justify-center gap-3"
                     >
                         <Play size={24} className="fill-current" />
-                        START GAME
+                        MULAI MAIN
                     </Button>
 
                     <button
@@ -164,7 +164,7 @@ export default function Home() {
                         className="w-full py-4 text-sm text-red-400 hover:text-red-300 font-pixel hover:bg-red-900/20 transition-colors flex items-center justify-center gap-2"
                     >
                         <LogOut size={16} />
-                        LOGOUT
+                        KELUAR
                     </button>
                 </div>
 

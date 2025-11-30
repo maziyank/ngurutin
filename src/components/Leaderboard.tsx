@@ -49,12 +49,12 @@ export default function Leaderboard({ questionId }: { questionId?: string }) {
         fetchLeaderboards();
     }, [questionId]);
 
-    if (loading) return <div className="text-center text-slate-400 font-pixel text-xs">LOADING SCORES...</div>;
+    if (loading) return <div className="text-center text-slate-400 font-pixel text-xs">MEMUAT SKOR...</div>;
 
     const renderScoreList = (list: Score[], isGlobal: boolean = false) => (
         <div className="divide-y-2 divide-gray-700">
             {list.length === 0 ? (
-                <div className="p-4 text-center text-gray-400 font-retro text-sm">NO SCORES YET</div>
+                <div className="p-4 text-center text-gray-400 font-retro text-sm">BELUM ADA SKOR</div>
             ) : (
                 list.map((score, index) => (
                     <div key={score.id} className="p-3 flex items-center justify-between hover:bg-gray-800 transition-colors">
@@ -73,7 +73,7 @@ export default function Leaderboard({ questionId }: { questionId?: string }) {
                                     <div className="w-8 h-8 bg-blue-500 border-2 border-white" />
                                 )}
                                 <div>
-                                    <div className="font-bold text-white font-retro text-sm uppercase tracking-wider">{score.user.name || 'UNKNOWN'}</div>
+                                    <div className="font-bold text-white font-retro text-sm uppercase tracking-wider">{score.user.name || 'TIDAK DIKENAL'}</div>
                                     {isGlobal && score.questionSet && (
                                         <div className="text-[10px] text-gray-400 font-pixel uppercase">{score.questionSet.category}</div>
                                     )}
@@ -96,7 +96,7 @@ export default function Leaderboard({ questionId }: { questionId?: string }) {
             <div className="bg-retro-dark pixel-border overflow-hidden">
                 <div className="p-4 bg-black border-b-4 border-white flex items-center justify-center gap-2">
                     <Trophy className="w-4 h-4 text-yellow-400" />
-                    <h3 className="font-bold text-white font-pixel text-center text-yellow-400 tracking-widest text-xs">HOURLY RANKING</h3>
+                    <h3 className="font-bold text-white font-pixel text-center text-yellow-400 tracking-widest text-xs">PERINGKAT SESI INI</h3>
                 </div>
                 {renderScoreList(scores)}
             </div>
@@ -105,7 +105,7 @@ export default function Leaderboard({ questionId }: { questionId?: string }) {
             <div className="bg-retro-dark pixel-border overflow-hidden">
                 <div className="p-4 bg-blue-900 border-b-4 border-white flex items-center justify-center gap-2">
                     <Globe className="w-4 h-4 text-blue-200" />
-                    <h3 className="font-bold text-white font-pixel text-center text-blue-200 tracking-widest text-xs">GLOBAL LEGENDS</h3>
+                    <h3 className="font-bold text-white font-pixel text-center text-blue-200 tracking-widest text-xs">PERINGKAT GLOBAL</h3>
                 </div>
                 {renderScoreList(globalScores, true)}
             </div>

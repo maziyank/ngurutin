@@ -32,7 +32,7 @@ export const Button: React.FC<ButtonProps> = ({
             {isLoading ? (
                 <>
                     <span className="animate-spin mr-2 animate-bounce">⏳</span>
-                    LOADING...
+                    MEMUAT...
                 </>
             ) : children}
         </button>
